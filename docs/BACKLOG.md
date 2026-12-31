@@ -1,0 +1,45 @@
+# Walk, Don't Run: backlog
+
+Updated 2026-12-30. BC decides the order.
+
+## Done
+
+- 0.1.0 The first bend, released 2026-12-30: five places in a ring, walking, wading, sitting, five save slots, records and ten achievements.
+
+## Now
+
+- 0.2.0 Round again: lie back and let the river carry you. The ring changes on each pass. The floor sign moves when you do not look.
+
+## Asked for by BC, not built yet
+
+Nothing waiting.
+
+## Ideas to choose from (BC picks by number)
+
+1. 0.3.0 The wrong green: a hall of endless rivers, eight things to find, a journal and photos.
+2. One more thing to look at in the passage and the green corridor.
+3. A faster river current.
+4. Rain or evening light on a later visit.
+
+## Later
+
+These wait until BC says the first area feels right.
+
+- The Glasshouse: you walk from orange into green.
+- The Picture Palace: an empty cinema in theater red.
+- The Blue Rooms: an aquarium in deep blue.
+
+## Not planned (they break the pillars)
+
+- Enemies, chases or jump scares.
+- A timer, a score or a way to fail.
+
+## Decisions from BC
+
+- 2026-12-30: build the first area only for now.
+- 2026-12-30: the orange hall. No pink.
+- 2026-12-30: the sound reel is approved.
+- 2026-12-30: look and sound picks. The walking sign icon, the drifting ring, Julius Sans One, Deep water colors, the river Shelf picture, Dream Culture, the current tagline and the current name.
+- 2026-12-30: 0.2.0 starts with the river that carries you.
+- 2026-12-30: the game may use its own players for room sounds, footsteps and hum (G5.28, override 6).
+- 2026-12-30: the browser version draws at full sharpness (E5.2, override 7).

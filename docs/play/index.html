@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>Walk, Don't Run</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #0e4f52;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<script src="/plays.js" defer></script><script>/* own saves: see tools/common/own_saves.py */ try { (() => { const NAME = 'walk-dont-run', HOME = '/userfs/godot/app_userdata/Walk, Don\'t Run', OLD = '/userfs', DB = `own-saves/${NAME}`, NOTE = `${DB}/note`, DONE = `${DB}/moved`, ROWS = 'FILE_DATA'; const TAB = '#tab', MOVED = '#moved', GONE = '#gone/', ME = `${Date.now()}-${Math.random()}`; const me = window.own_saves = { name: NAME, home: HOME, tab: ME, place: '', left: false, ask: null }; if (!window.indexedDB || !window.IDBDatabase) return; const real_open = IDBFactory.prototype.open, real_step = IDBDatabase.prototype.transaction; const files = new Map(); let claimed = false, too_late = false, let_go = () => 0, desk = null, known = null, noted = 0, told = false, blurred = false; const time = (v) => v && v.timestamp ? v.timestamp.getTime() : 0; const is_slot = (k) => /_slot[0-9]+[.]json$/.test(k); const read_note = () => { try { return JSON.parse(localStorage.getItem(NOTE)); } catch (e) { return null; } }; const no_note = () => { if (!me.left) { try { localStorage.removeItem(NOTE); } catch (e) { me.no_store = true; } } }; const moved = () => { try { return localStorage.getItem(DONE) === '1'; } catch (e) { return false; } }; const row = (text, at, was) => ({ timestamp: new Date(at), mode: was ? was.mode : 33206, contents: new TextEncoder().encode(text) }); const folders = (k) => { const parts = k.split('/'), all = []; for (let n = 3; n < parts.length; n++) all.push(parts.slice(0, n).join('/')); return all; }; const in_time = (what, secs) => Promise.race([what, new Promise((yes, no) => { setTimeout(() => no(new Error('it took too long')), secs * 1000); })]); const open_db = (name, make) => new Promise((yes, no) => { const r = real_open.call(indexedDB, name, 21); r.onupgradeneeded = () => make(r); r.onsuccess = () => yes(r.result); r.onerror = r.onblocked = () => no(r.error || new Error(`${name} is busy`)); }); const list = () => { const all = [...known], r = {}, next = () => { const a = all.shift(); r.onsuccess({ target: { result: a ? { primaryKey: a[0], key: a[1], continue: next } : null } }); }; queueMicrotask(next); return r; }; IDBDatabase.prototype.transaction = function (...how) { const engine_reads = this.name === DB && how[1] === 'readonly' && Array.isArray(how[0]); if (engine_reads && me.left) throw new Error('another tab plays'); if (engine_reads && known) return { objectStore: () => ({ index: () => ({ openKeyCursor: list }) }) }; const t = real_step.apply(this, how); if (this.name !== DB || how[1] !== 'readwrite') return t; const rows = t.objectStore(ROWS), then = noted; rows.put = (v, k) => { if (known && v.timestamp) known.set(k, v.timestamp); return IDBObjectStore.prototype.put.call(rows, v, k); }; rows.delete = (k) => { if (known) known.delete(k); return IDBObjectStore.prototype.delete.call(rows, k); }; t.addEventListener('abort', () => { known = null; }); if (!claimed && !me.left) rows.put({ id: ME }, TAB); rows.add({}, GONE + ME).addEventListener('error', () => { try { t.abort(); } catch (e) { me.late = true; } stop(); let_go(); }); rows.delete(GONE + ME); t.addEventListener('complete', () => { if (then === noted) { files.clear(); no_note(); } }); if (t.commit) queueMicrotask(() => { try { t.commit(); } catch (e) { me.late = true; } }); return t; }; me.note = (path, text) => { if (me.left || !claimed) return; if (!path.startsWith(`${HOME}/`)) { if (!me.wrong) console.warn(`own_saves: ${path} is not in ${HOME}. Run own_saves.py again`); me.wrong = true; return; } noted = Math.max(Date.now(), noted + 1); files.set(path, text); }; const save_now = (done) => { try { if (!me.left && me.ask) me.ask(true); } catch (e) { console.warn(e); } if (me.left || !desk || !files.size) { done(); return; } try { localStorage.setItem(NOTE, JSON.stringify({ id: ME, at: noted, files: [...files] })); } catch (e) { me.no_store = true; } try { const t = desk.transaction(ROWS, 'readwrite'), at = t.objectStore(ROWS); for (const [k, text] of files) { if (text === null) { at.delete(k); continue; } for (const f of folders(k)) if (known && !known.has(f)) at.put({ timestamp: new Date(noted), mode: 16895 }, f); at.put(row(text, noted), k); } t.oncomplete = t.onabort = () => done(); } catch (e) { done(); } }; const own_store = async () => { const rows = []; let none = false, is_new = false; const old = await open_db(OLD, (r) => { none = true; r.transaction.abort(); }).catch((e) => { if (!none) throw e; }); if (old) { if (old.objectStoreNames.contains(ROWS)) await new Promise((yes, no) => { const at = real_step.call(old, ROWS, 'readonly').objectStore(ROWS), r = at.openCursor(IDBKeyRange.bound(`${HOME}/`, `${HOME}/${String.fromCharCode(65535)}`)); r.onsuccess = () => { if (r.result) { rows.push([r.result.key, r.result.value]); r.result.continue(); } else yes(); }; r.onerror = () => no(r.error); }); old.close(); } const have = await open_db(DB, (r) => { is_new = true; r.transaction.abort(); }).catch((e) => { if (!is_new) throw e; }); if (have) have.close(); else (await open_db(DB, (r) => { if (too_late) { r.transaction.abort(); return; } const at = r.result.createObjectStore(ROWS), whole = new Set(rows.map(([k]) => k)); at.createIndex('timestamp', 'timestamp', { unique: false }); for (const [k, v] of rows) { at.put(v, k); for (const f of folders(k)) if (!whole.has(f)) { whole.add(f); at.put({ timestamp: v.timestamp || new Date(), mode: 16895 }, f); } } at.put({ at: Math.max(0, ...rows.map(([, v]) => time(v))) }, MOVED); })).close(); if (too_late && !moved()) return; me.place = DB; try { localStorage.setItem(DONE, '1'); } catch (e) { me.no_store = true; } await claim(rows); }; const claim = async (rows) => { if (me.left) return; const db = desk = await open_db(DB, (r) => r.transaction.abort()); let note = read_note(); const now = new Map(); await new Promise((yes, no) => { const t = real_step.call(db, ROWS, 'readwrite'), at = t.objectStore(ROWS), keys = at.getAllKeys(), all = at.getAll(); all.onsuccess = () => { if (me.left) { t.abort(); return; } const have = new Map(keys.result.map((k, i) => [k, all.result[i]])), mark = have.get(MOVED), last = have.get(TAB); for (const [k, v] of have) if (time(v)) now.set(k, v.timestamp); const put = (v, k) => { if (v.timestamp) now.set(k, v.timestamp); at.put(v, k); }; put({ id: ME }, TAB); if (last) put({}, GONE + last.id); for (const k of have.keys()) if (k.startsWith(GONE) && parseInt(k.slice(GONE.length), 10) < Date.now() - 30 * 864e5) at.delete(k); if (too_late) { note = null; return; } if (mark && rows.some(([k, v]) => is_slot(k) && time(v) > mark.at) && ![...have].some(([k, v]) => is_slot(k) && time(v) > mark.at)) { const newer = rows.filter(([k, v]) => is_slot(k) && time(v) > mark.at).map(([k]) => k); for (const [k, v] of rows) if (newer.some((n) => k.startsWith(n))) { for (const f of folders(k)) if (!now.has(f)) put({ timestamp: v.timestamp, mode: 16895 }, f); put(v, k); } put({ at: Math.max(...rows.map(([, v]) => time(v))) }, MOVED); } if (note && last && note.id === last.id) for (const [k, text] of note.files) { const v = have.get(k); if (time(v) >= note.at) continue; if (text === null) { at.delete(k); now.delete(k); continue; } for (const f of folders(k)) if (!now.has(f)) put({ timestamp: new Date(note.at), mode: 16895 }, f); put(row(text, note.at, v), k); } }; t.oncomplete = () => { claimed = true; known = now; if (note) no_note(); yes(); }; t.onabort = t.onerror = () => no(t.error || new Error('not claimed')); }); }; const only_one = () => { if (window.BroadcastChannel) try { const line = new BroadcastChannel(DB); line.onmessage = () => { line.close(); save_now(() => { stop(); let_go(); }); }; line.postMessage('mine'); } catch (e) { me.no_line = true; } if (!navigator.locks) return Promise.resolve(); return new Promise((yes) => { const clock = setTimeout(yes, 2500); navigator.locks.request(DB, () => { clearTimeout(clock); yes(); return me.left ? 0 : new Promise((go) => { let_go = go; }); }).catch(yes); }); }; const ready = only_one().then(() => me.left ? 0 : in_time(own_store(), 6).catch((e) => { too_late = true; if (!me.left) console.log(`own_saves: the saves were not moved: ${e.message}`); })).then(() => { if (!me.place) me.place = moved() ? DB : OLD; }); IDBFactory.prototype.open = function (name, ...more) { if (name !== OLD) return real_open.call(this, name, ...more); const heard = {}, q = { result: undefined, error: null, transaction: null, readyState: 'pending', addEventListener: (kind, f) => { (heard[kind] = heard[kind] || []).push(f); }, removeEventListener: (kind, f) => { heard[kind] = (heard[kind] || []).filter((g) => g !== f); } }; ready.then(() => { if (me.left) return; const r = real_open.call(this, me.place, ...more); for (const kind of ['upgradeneeded', 'blocked', 'success', 'error']) r.addEventListener(kind, (e) => { q.readyState = r.readyState; q.transaction = r.transaction; if (r.readyState === 'done') { q.error = r.error; q.result = r.error ? undefined : r.result; } for (const f of [q[`on${kind}`], ...(heard[kind] || [])]) if (f) f.call(q, e); }); }); return q; }; const frame = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => frame((t) => { if (!me.left) f(t); }); const sounds = [], Real = window.AudioContext; const hush = (s) => { if (s.state !== 'closed') s.suspend().catch(() => 0); }; if (Real) window.AudioContext = class extends Real { constructor(...how) { super(...how); sounds.push(this); if (me.left) hush(this); } }; addEventListener('webglcontextlost', (e) => { if (me.left) e.stopImmediatePropagation(); }, true); const stop = () => { if (me.left) return; me.left = true; sounds.forEach(hush); if (document.body) card(); else addEventListener('DOMContentLoaded', card); }; const card = () => { const page = document.createElement('div'), text = document.createElement('div'), button = document.createElement('button'); page.id = 'own-saves-card'; page.setAttribute('role', 'alert'); page.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;background:#14181f;color:#f4f1e8;text-align:center;font:600 22px/1.4 system-ui,Segoe UI,Roboto,Arial,sans-serif'; text.style.maxWidth = '640px'; text.textContent = 'This game is open in another tab now. This one saved and stopped. Press Reload to play here.'; button.type = 'button'; button.textContent = 'Reload'; button.style.cssText = 'min-height:56px;padding:0 36px;border:3px solid #ffd27a;border-radius:12px;background:#c98a2e;color:#1b1820;font:inherit;font-weight:700;cursor:pointer'; button.onclick = () => location.reload(); page.append(text, button); if (document.fullscreenElement) document.exitFullscreen().catch(() => 0); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); for (const c of document.querySelectorAll('canvas')) { c.style.visibility = 'hidden'; try { const gl = c.getContext('webgl2'); if (gl) gl.getExtension('WEBGL_lose_context').loseContext(); } catch (e) { me.no_picture = true; } } document.body.append(page); button.focus(); let up = false; setInterval(() => { const down = [...(navigator.getGamepads ? navigator.getGamepads() : [])].some((p) => p && p.buttons[0] && p.buttons[0].pressed); if (down && up) location.reload(); if (document.activeElement !== button) button.focus(); up = up || !down; }, 60); }; const canvas_says = (lost) => (e) => { if (e.isTrusted && e.target && e.target.tagName === 'CANVAS') blurred = lost; }; addEventListener('blur', canvas_says(true), true); addEventListener('focus', canvas_says(false), true); document.addEventListener('visibilitychange', () => { if (document.hidden) { told = !blurred; save_now(() => 0); } else if (told) { told = false; try { if (!me.left && me.ask && !blurred) me.ask(false); } catch (e) { console.warn(e); } } }); addEventListener('pagehide', () => save_now(() => 0)); })(); } catch (e) { console.warn(e); }</script>
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35138040,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+
