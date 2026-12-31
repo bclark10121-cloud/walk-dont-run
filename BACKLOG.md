@@ -6,10 +6,11 @@ Updated 2026-12-31. BC decides the order.
 
 - 0.1.0 The first bend, released 2026-12-30: five places in a ring, walking, wading, sitting, five save slots, records and ten achievements.
 - 0.2.0 Round again, released 2026-12-31: lie back and let the river carry you, six changes as you go round, a floor sign that moves when you do not look, twelve achievements and a faster start in the browser.
+- 0.2.1 Laps count again, released 2026-12-31: a lap on foot counts, so the changes come when you walk too.
 
 ## Now
 
-Nothing in build. BC picks the next release.
+0.3.0 The wrong green, in build since 2026-12-31 (BC: "Start 0.3.0"): a hall of endless rivers, eight things to find, a journal and photos.
 
 ## Asked for by BC, not built yet
 
@@ -17,10 +18,9 @@ Nothing waiting.
 
 ## Ideas to choose from (BC picks by number)
 
-1. 0.3.0 The wrong green: a hall of endless rivers, eight things to find, a journal and photos.
-2. One more thing to look at in the passage and the green corridor.
-3. A faster river current.
-4. Rain or evening light on a later visit.
+1. One more thing to look at in the passage and the green corridor.
+2. A faster river current.
+3. Rain or evening light on a later visit.
 
 ## Later
 
@@ -43,4 +43,5 @@ These wait until BC says the first area feels right.
 - 2026-12-30: look and sound picks. The walking sign icon, the drifting ring, Julius Sans One, Deep water colors, the river Shelf picture, Dream Culture, the current tagline and the current name.
 - 2026-12-30: 0.2.0 starts with the river that carries you.
 - 2026-12-30: the game may use its own players for room sounds, footsteps and hum (G5.28, override 6).
+- 2026-12-31: "Start 0.3.0" and "Yes, release 0.2.1".
 - 2026-12-30: the browser version draws at full sharpness (E5.2, override 7).
