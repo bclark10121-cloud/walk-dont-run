@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Walk, Don't Run</title>
+		<title>Walk, Don't Run</title><!--walk--><link rel="preload" href="index-81924165.wasm" as="fetch" crossorigin="anonymous"><link rel="preload" href="index-81924165.pck" as="fetch" crossorigin="anonymous"><link rel="preload" href="shaders-b229140e.json" as="fetch" crossorigin="anonymous"><!--/walk-->
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -97,7 +97,104 @@ body {
 	<body>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
-		</canvas>
+		</canvas><!--walk--><script>
+// The page's own start for the browser build. tools/web_split.py puts this right after the canvas, with PARTS and SHADERS.
+// 1. It makes the game's drawing context at once and builds the game's shaders in it while the files come down the line.
+//    The browser builds them side by side in the background. When the engine asks for the same shader later it gets the one
+//    that is built. An unknown shader goes the engine's own way, so a wrong list costs time and nothing else.
+// 2. It fetches the parts of the game that scripts/web_packs.gd takes in.
+(() => {
+const PARTS = {"look": {"bptc": {"file": "look-bptc-1738eeac.pck", "size": 4550516}, "astc": {"file": "look-astc-1ea14482.pck", "size": 4550516}}, "rest": {"bptc": {"file": "rest-bptc-0489e7e5.pck", "size": 11135376}, "astc": {"file": "rest-astc-8dbf8ebc.pck", "size": 11135376}}}, EXE = "index-81924165", SHADERS = "shaders-b229140e.json", TRIES = 3, STALL = 9000;
+const canvas = document.getElementById('canvas'), GL = window.WebGL2RenderingContext;
+let g = null;
+try {   // word for word what the engine asks for (web_split.py checks it): a second ask returns this same context
+	g = canvas.getContext('webgl2', {alpha: false, depth: true, stencil: false, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: 'default', failIfMajorPerformanceCaveat: false});
+} catch (e) { console.warn(e); }
+
+// ---------- the parts ----------
+const kind = g && !g.getExtension('EXT_texture_compression_bptc') ? 'astc' : 'bptc', state = {};
+let leaving = false, fresh = false; try { fresh = !!sessionStorage.walk_fresh; sessionStorage.removeItem('walk_fresh'); } catch (e) {}   // a part could not be read: not from the browser's own copy again
+const once = async (p, info, again) => {
+	const stop = new AbortController(); let timer = 0;
+	const alive = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), STALL); };
+	try {
+		alive();
+		const r = await fetch(info.file, {signal: stop.signal, cache: again || fresh ? 'reload' : 'default'});
+		if (!r.ok) throw new Error(`${info.file}: ${r.status}`);
+		const all = new Uint8Array(info.size), from = r.body.getReader(); let at = 0;
+		for (;;) { const {done, value} = await from.read(); if (done) break; alive(); all.set(value, at); at += value.length; p.got = at; }
+		if (at !== info.size) throw new Error(`${info.file}: ${at} of ${info.size}`);
+		return all;
+	} finally { clearTimeout(timer); }
+};
+const start = async (name) => {
+	const info = PARTS[name] && (PARTS[name][kind] || PARTS[name].any), p = state[name] || (state[name] = {got: 0, data: null, busy: false, failed: false, path: ''});
+	if (!info || p.busy || p.data || p.path) return;
+	p.busy = true; p.failed = false; p.size = info.size;
+	for (let i = 0; i < TRIES && !p.data; i++) {
+		if (i) await new Promise((ok) => setTimeout(ok, i * 1000));
+		p.got = 0;
+		try { p.data = await once(p, info, i > 0); } catch (e) { console.warn(String(e)); }
+	}
+	p.busy = false; p.failed = !p.data;
+};
+window.walk_parts = {
+	start: (n) => { start(n); },
+	again: async () => {   // a new page, with files past the browser's own copies: those were wrong
+		if (leaving) return; leaving = true;
+		try { sessionStorage.walk_fresh = 1; await (await fetch(EXE + '.pck', {cache: 'reload'})).arrayBuffer(); } catch (e) { console.warn(String(e)); }
+		location.reload();
+	},
+	share: (n) => state[n] && state[n].size ? state[n].got / state[n].size : 0,
+	failed: (n) => !!(state[n] && state[n].failed),
+	file: (n) => {
+		const p = state[n]; if (!p) return '';
+		if (p.data) { p.path = `/tmp/${n}.pck`; engine.copyToFS(p.path, p.data.buffer); p.data = null; }
+		return p.path;
+	},
+};
+start('look');
+// the line is free while the engine starts: the rest comes then, without a wait for the game to ask
+const came = (f) => performance.getEntriesByName(new URL(f, location.href).href).some((e) => e.responseEnd > 0);
+const idle = setInterval(() => { if (state.rest) clearInterval(idle); else if (state.look && state.look.data && came(EXE + '.wasm') && came(EXE + '.pck')) { clearInterval(idle); start('rest'); } }, 100);
+
+// ---------- the shaders ----------
+if (!g || !SHADERS || /[?&]plain\b/.test(location.search)) return;
+const P = GL.prototype, V = 35633, F = 35632, BUILT = 35713, O = {}, built = new Map(), known = new Set(), text = new WeakMap(), parts = new WeakMap(), real = new WeakMap();
+const count = window.walk_shaders = {made: 0, used: 0, other: 0};
+for (const n of ['createShader', 'shaderSource', 'compileShader', 'getShaderParameter', 'attachShader', 'linkProgram']) O[n] = P[n];
+fetch(SHADERS).then((r) => r.ok ? r.json() : Promise.reject(new Error(SHADERS + ': ' + r.status))).then((j) => {
+	const texts = j.texts.map((runs) => { const out = []; for (let i = 0; i < runs.length; i += 2) for (let k = 0; k < runs[i + 1]; k++) out.push(j.lines[runs[i] + k]); return out.join('\n'); });
+	g.getExtension('KHR_parallel_shader_compile');
+	for (const [v, f] of j.pairs) {
+		const p = g.createProgram(), key = texts[v] + '\0' + texts[f];
+		for (const [t, s] of [[V, texts[v]], [F, texts[f]]]) { const h = O.createShader.call(g, t); O.shaderSource.call(g, h, s); O.compileShader.call(g, h); O.attachShader.call(g, p, h); g.deleteShader(h); known.add(s); }
+		O.linkProgram.call(g, p);
+		if (!built.has(key)) built.set(key, []);
+		built.get(key).push(p); count.made++;
+	}
+	g.flush();
+}).catch((e) => console.warn(String(e)));
+P.createShader = function (t) { const h = O.createShader.call(this, t); if (h) h.walk_kind = t; return h; };
+P.shaderSource = function (h, s) { text.set(h, s); O.shaderSource.call(this, h, s); };
+P.compileShader = function (h) { if (this === g && known.has(text.get(h))) h.walk_later = true; else O.compileShader.call(this, h); };
+P.getShaderParameter = function (h, k) { return h.walk_later && k === BUILT ? true : O.getShaderParameter.call(this, h, k); };
+P.attachShader = function (p, h) { if (!parts.has(p)) parts.set(p, {}); parts.get(p)[h.walk_kind] = h; O.attachShader.call(this, p, h); };
+P.linkProgram = function (p) {
+	const q = parts.get(p) || {}, mine = this === g && built.get(text.get(q[V]) + '\0' + text.get(q[F]));
+	if (mine && mine.length) {
+		const it = mine.shift();
+		if (g.getProgramParameter(it, 35714)) { real.set(p, it); count.used++; return; }   // it waits here for one that is still being built
+	}
+	count.other++;
+	for (const h of [q[V], q[F]]) if (h && h.walk_later) { h.walk_later = false; O.compileShader.call(this, h); }
+	O.linkProgram.call(this, p);
+};
+for (const n of ['useProgram', 'getProgramParameter', 'getProgramInfoLog', 'getUniformLocation', 'getUniformBlockIndex', 'uniformBlockBinding', 'getActiveUniform', 'getActiveUniformBlockParameter', 'getActiveUniformBlockName', 'getActiveUniforms', 'getUniformIndices', 'getAttribLocation', 'getActiveAttrib', 'getUniform', 'getFragDataLocation', 'validateProgram', 'isProgram', 'deleteProgram']) {
+	const old = P[n]; P[n] = function (p, ...a) { return old.call(this, p && real.get(p) || p, ...a); };
+}
+})();
+</script><!--/walk-->
 
 		<noscript>
 			Your browser does not support JavaScript.
@@ -109,9 +206,9 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index.js"></script>
+		<script src="index-81924165.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35138040,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-81924165","experimentalVK":false,"fileSizes":{"index-81924165.pck":3927844,"index-81924165.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

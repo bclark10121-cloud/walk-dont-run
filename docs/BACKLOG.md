@@ -1,14 +1,15 @@
 # Walk, Don't Run: backlog
 
-Updated 2026-12-30. BC decides the order.
+Updated 2026-12-31. BC decides the order.
 
 ## Done
 
 - 0.1.0 The first bend, released 2026-12-30: five places in a ring, walking, wading, sitting, five save slots, records and ten achievements.
+- 0.2.0 Round again, released 2026-12-31: lie back and let the river carry you, six changes as you go round, a floor sign that moves when you do not look, twelve achievements and a faster start in the browser.
 
 ## Now
 
-- 0.2.0 Round again: lie back and let the river carry you. The ring changes on each pass. The floor sign moves when you do not look.
+Nothing in build. BC picks the next release.
 
 ## Asked for by BC, not built yet
 
