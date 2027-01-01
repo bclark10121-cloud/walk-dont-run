@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Walk, Don't Run</title><!--walk--><link rel="preload" href="index-6576ec7d.wasm" as="fetch" crossorigin="anonymous"><link rel="preload" href="index-6576ec7d.pck" as="fetch" crossorigin="anonymous"><link rel="preload" href="shaders-aaf5c1c3.json" as="fetch" crossorigin="anonymous"><!--/walk-->
+		<title>Walk, Don't Run</title><!--walk--><link rel="preload" href="index-1b8f5509.wasm" as="fetch" crossorigin="anonymous"><link rel="preload" href="index-1b8f5509.pck" as="fetch" crossorigin="anonymous"><link rel="preload" href="shaders-f133b754.json" as="fetch" crossorigin="anonymous"><!--/walk-->
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -106,7 +106,7 @@ body {
 //    way, so a wrong list costs time and nothing else.
 // 2. It fetches the parts of the game that scripts/web_packs.gd takes in. The garden comes last, its shaders too.
 (() => {
-const PARTS = {"look": {"bptc": {"file": "look-bptc-1738eeac.pck", "size": 4550516}, "astc": {"file": "look-astc-1ea14482.pck", "size": 4550516}}, "rest": {"bptc": {"file": "rest-bptc-d8f3b8b0.pck", "size": 16217932}, "astc": {"file": "rest-astc-d265ade5.pck", "size": 16217932}}, "garden": {"bptc": {"file": "garden-bptc-89080f5f.pck", "size": 13728148}, "astc": {"file": "garden-astc-1a128bf2.pck", "size": 13728148}}}, EXE = "index-6576ec7d", SHADERS = "shaders-aaf5c1c3.json", TRIES = 3, STALL = 9000;
+const PARTS = {"look": {"bptc": {"file": "look-bptc-1738eeac.pck", "size": 4550516}, "astc": {"file": "look-astc-1ea14482.pck", "size": 4550516}}, "rest": {"bptc": {"file": "rest-bptc-8f21bd1a.pck", "size": 16647952}, "astc": {"file": "rest-astc-0827fcd5.pck", "size": 16647952}}, "garden": {"bptc": {"file": "garden-bptc-d0d5e017.pck", "size": 15439836}, "astc": {"file": "garden-astc-89c4ced7.pck", "size": 15439836}}}, EXE = "index-1b8f5509", SHADERS = "shaders-f133b754.json", TRIES = 3, STALL = 9000;
 const canvas = document.getElementById('canvas'), GL = window.WebGL2RenderingContext;
 let g = null;
 try {   // word for word what the engine asks for (web_split.py checks it): a second ask returns this same context
@@ -238,9 +238,9 @@ for (const n of ['useProgram', 'getProgramParameter', 'getProgramInfoLog', 'getU
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index-6576ec7d.js"></script>
+		<script src="index-1b8f5509.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-6576ec7d","experimentalVK":false,"fileSizes":{"index-6576ec7d.pck":4162592,"index-6576ec7d.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-1b8f5509","experimentalVK":false,"fileSizes":{"index-1b8f5509.pck":4194236,"index-1b8f5509.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
