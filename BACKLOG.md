@@ -1,6 +1,6 @@
 # Walk, Don't Run: backlog
 
-Updated 2026-12-31. BC decides the order.
+Updated 2027-01-01. BC decides the order.
 
 ## Done
 
@@ -9,10 +9,11 @@ Updated 2026-12-31. BC decides the order.
 - 0.2.1 Laps count again, released 2026-12-31: a lap on foot counts, so the changes come when you walk too.
 - 0.3.0 The wrong green, released 2026-12-31: the hall of endless rivers, eight things to find, a journal, photos, percent found, rumble and sixteen achievements.
 - 0.4.0 The Glasshouse, released 2026-12-31: a garden under a glass dome, a bench that is never the right size for long, a red door that leads home and twenty achievements.
+- 0.5.0 Under the leaf, released 2027-01-01: the red door opens onto more garden. One leaf longer than a bus, a glasshouse inside a glasshouse inside a glasshouse, red stairs that lead home, sixteen things to find and twenty four achievements.
 
 ## Now
 
-Nothing in build. Next is BC's pick. Under the leaf is the plan for 0.5.0.
+Nothing in build. Next is BC's pick. The Picture Palace is the plan for 0.6.0.
 
 ## Asked for by BC, not built yet
 
@@ -26,8 +27,7 @@ Nothing waiting.
 
 ## Later
 
-- Under the leaf (0.5.0): a leaf as big as a bus, a glasshouse inside a glasshouse and eight things to find in the garden.
-- The Picture Palace: an empty cinema in theater red.
+- The Picture Palace (0.6.0): an empty cinema in theater red. The red stairs will lead there.
 - The Blue Rooms: an aquarium in deep blue.
 
 ## Not planned (they break the pillars)
@@ -45,5 +45,6 @@ Nothing waiting.
 - 2026-12-31: the first area feels right. Start the Glasshouse.
 - 2026-12-31: the round garden under the dome and the curled iron bench.
 - 2026-12-30: the game may use its own players for room sounds, footsteps and hum (G5.28, override 6).
+- 2027-01-01: build 0.5.0 Under the leaf, then release it.
 - 2026-12-31: "Start 0.3.0", "Yes, release 0.2.1" and "Yes, release 0.3.0".
 - 2026-12-30: the browser version draws at full sharpness (E5.2, override 7).
