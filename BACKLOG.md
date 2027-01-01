@@ -8,10 +8,11 @@ Updated 2026-12-31. BC decides the order.
 - 0.2.0 Round again, released 2026-12-31: lie back and let the river carry you, six changes as you go round, a floor sign that moves when you do not look, twelve achievements and a faster start in the browser.
 - 0.2.1 Laps count again, released 2026-12-31: a lap on foot counts, so the changes come when you walk too.
 - 0.3.0 The wrong green, released 2026-12-31: the hall of endless rivers, eight things to find, a journal, photos, percent found, rumble and sixteen achievements.
+- 0.4.0 The Glasshouse, released 2026-12-31: a garden under a glass dome, a bench that is never the right size for long, a red door that leads home and twenty achievements.
 
 ## Now
 
-Nothing in build. BC plays the whole first area and says if it feels right. That decides if the Glasshouse comes next.
+Nothing in build. Next is BC's pick. Under the leaf is the plan for 0.5.0.
 
 ## Asked for by BC, not built yet
 
@@ -25,9 +26,7 @@ Nothing waiting.
 
 ## Later
 
-These wait until BC says the first area feels right.
-
-- The Glasshouse: you walk from orange into green.
+- Under the leaf (0.5.0): a leaf as big as a bus, a glasshouse inside a glasshouse and eight things to find in the garden.
 - The Picture Palace: an empty cinema in theater red.
 - The Blue Rooms: an aquarium in deep blue.
 
@@ -43,6 +42,8 @@ These wait until BC says the first area feels right.
 - 2026-12-30: the sound reel is approved.
 - 2026-12-30: look and sound picks. The walking sign icon, the drifting ring, Julius Sans One, Deep water colors, the river Shelf picture, Dream Culture, the current tagline and the current name.
 - 2026-12-30: 0.2.0 starts with the river that carries you.
+- 2026-12-31: the first area feels right. Start the Glasshouse.
+- 2026-12-31: the round garden under the dome and the curled iron bench.
 - 2026-12-30: the game may use its own players for room sounds, footsteps and hum (G5.28, override 6).
 - 2026-12-31: "Start 0.3.0", "Yes, release 0.2.1" and "Yes, release 0.3.0".
 - 2026-12-30: the browser version draws at full sharpness (E5.2, override 7).

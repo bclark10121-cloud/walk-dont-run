@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Walk, Don't Run</title><!--walk--><link rel="preload" href="index-a06e03dc.wasm" as="fetch" crossorigin="anonymous"><link rel="preload" href="index-a06e03dc.pck" as="fetch" crossorigin="anonymous"><link rel="preload" href="shaders-bacd753a.json" as="fetch" crossorigin="anonymous"><!--/walk-->
+		<title>Walk, Don't Run</title><!--walk--><link rel="preload" href="index-478c219b.wasm" as="fetch" crossorigin="anonymous"><link rel="preload" href="index-478c219b.pck" as="fetch" crossorigin="anonymous"><link rel="preload" href="shaders-f95ee60f.json" as="fetch" crossorigin="anonymous"><!--/walk-->
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -104,9 +104,9 @@ body {
 //    long queue freezes the page and the download with it. The start screen's shaders come first, the others while it is up.
 //    When the engine asks for the same shader later it gets the one that is built. An unknown shader goes the engine's own
 //    way, so a wrong list costs time and nothing else.
-// 2. It fetches the parts of the game that scripts/web_packs.gd takes in.
+// 2. It fetches the parts of the game that scripts/web_packs.gd takes in. The garden comes last, its shaders too.
 (() => {
-const PARTS = {"look": {"bptc": {"file": "look-bptc-1738eeac.pck", "size": 4550516}, "astc": {"file": "look-astc-1ea14482.pck", "size": 4550516}}, "rest": {"bptc": {"file": "rest-bptc-acb409ce.pck", "size": 13844780}, "astc": {"file": "rest-astc-4746c40d.pck", "size": 13844780}}}, EXE = "index-a06e03dc", SHADERS = "shaders-bacd753a.json", TRIES = 3, STALL = 9000;
+const PARTS = {"look": {"bptc": {"file": "look-bptc-1738eeac.pck", "size": 4550516}, "astc": {"file": "look-astc-1ea14482.pck", "size": 4550516}}, "rest": {"bptc": {"file": "rest-bptc-46bcbe36.pck", "size": 14714156}, "astc": {"file": "rest-astc-eda7361b.pck", "size": 14714156}}, "garden": {"bptc": {"file": "garden-bptc-08adac1e.pck", "size": 5273544}, "astc": {"file": "garden-astc-c7f353ec.pck", "size": 5273544}}}, EXE = "index-478c219b", SHADERS = "shaders-f95ee60f.json", TRIES = 3, STALL = 9000;
 const canvas = document.getElementById('canvas'), GL = window.WebGL2RenderingContext;
 let g = null;
 try {   // word for word what the engine asks for (web_split.py checks it): a second ask returns this same context
@@ -149,6 +149,8 @@ window.walk_parts = {
 	},
 	shown: () => { window.walk_shown = true; },      // the start screen is up
 	built: () => true,                               // are all shaders built? The second half of this file knows
+	garden_built: () => true,                        // and the garden's? Nobody waits for those before they are asked for
+	in_place: () => { walk_parts.garden_in = true; },      // the garden stands in the level
 	share: (n) => state[n] && state[n].size ? state[n].got / state[n].size : 0,
 	failed: (n) => !!(state[n] && state[n].failed),
 	file: (n) => {
@@ -161,12 +163,13 @@ start('look');
 // the line is free while the engine starts: the rest comes then, without a wait for the game to ask
 const came = (f) => performance.getEntriesByName(new URL(f, location.href).href).some((e) => e.responseEnd > 0);
 const idle = setInterval(() => { if (state.rest) clearInterval(idle); else if (state.look && state.look.data && came(EXE + '.wasm') && came(EXE + '.pck')) { clearInterval(idle); start('rest'); } }, 100);
+const then_garden = setInterval(() => { if (!window.walk_hold && state.rest && (state.rest.data || state.rest.path)) { clearInterval(then_garden); start('garden'); } }, 200);   // walk_hold: tools/web_split.py
 
 // ---------- the shaders ----------
 if (!g || !SHADERS || /[?&]plain\b/.test(location.search)) return;
 const P = GL.prototype, V = 35633, F = 35632, BUILT = 35713, O = {}, built = new Map(), known = new Set(), text = new WeakMap(), parts = new WeakMap(), real = new WeakMap();
-const DONE = 0x91B1, count = window.walk_shaders = {made: 0, used: 0, other: 0}, first = [], then = [], busy = [], MANY = Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 2));
-let side = null, listed = false, hurried = false, round = 0;
+const DONE = 0x91B1, count = window.walk_shaders = {made: 0, used: 0, other: 0}, first = [], then = [], last = [], busy = [], MANY = Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 2));
+let side = null, listed = false, hurried = false, wanted = false, going_on = false, round = 0;
 const make = (it) => {
 	if (it.p) return it.p;
 	const p = it.p = g.createProgram();
@@ -175,20 +178,23 @@ const make = (it) => {
 };
 // a browser that cannot say so gets the first ones all at once, then one at a time, and is asked for it a round later
 const ready = (it) => it.taken || (side ? g.getProgramParameter(it.p, DONE) : round > it.at && (g.getProgramParameter(it.p, 35714), true));
+const more = () => busy.length || first.length || then.length || wanted && last.length;
 const pump = () => {
 	round++;
 	for (let i = busy.length; i--;) if (ready(busy[i])) busy.splice(i, 1);
 	const start = !window.walk_shown, going = start && came(EXE + '.wasm') && came(EXE + '.pck');   // the engine starts: it holds up the next round and wants all of the first
-	const most = going || start && !side ? 999 : !side ? 1 : start || hurried ? MANY : Math.min(4, MANY);      // the start screen moves: a few less
+	const most = going || start && !side ? 999 : !side ? 1 : start || hurried ? MANY : wanted ? 2 : Math.min(4, MANY);      // the start screen moves: a few less
 	while (busy.length < most) {
-		const it = first.shift() || (start ? null : then.shift());
+		const it = first.shift() || (start ? null : then.shift() || (wanted ? last.shift() : null));
 		if (!it) break;
 		if (it.p) continue;            // the engine was quicker
 		make(it); it.at = round; busy.push(it);
 	}
-	if (busy.length || first.length || then.length) { g.flush(); setTimeout(pump, 12); }
+	going_on = !!more();
+	if (going_on) { g.flush(); setTimeout(pump, 12); }
 };
-walk_parts.built = (hurry) => { hurried = !!hurry; return listed && !(busy.length || first.length || then.length); };
+walk_parts.built = (hurry) => { hurried = !!hurry; return listed && !more(); };
+walk_parts.garden_built = (hurry) => { hurried = !!hurry; wanted = true; if (listed && !going_on && last.length) pump(); return listed && !more(); };
 for (const n of ['createShader', 'shaderSource', 'compileShader', 'getShaderParameter', 'attachShader', 'linkProgram']) O[n] = P[n];
 fetch(SHADERS).then((r) => r.ok ? r.json() : Promise.reject(new Error(SHADERS + ': ' + r.status))).then((j) => {
 	const texts = j.texts.map((runs) => { const out = []; for (let i = 0; i < runs.length; i += 2) for (let k = 0; k < runs[i + 1]; k++) out.push(j.lines[runs[i] + k]); return out.join('\n'); });
@@ -197,7 +203,7 @@ fetch(SHADERS).then((r) => r.ok ? r.json() : Promise.reject(new Error(SHADERS + 
 		const it = {v: texts[v], f: texts[f], p: null, at: 0, taken: false}, key = it.v + '\0' + it.f;
 		known.add(it.v); known.add(it.f);
 		if (!built.has(key)) built.set(key, []);
-		built.get(key).push(it); (i < j.first ? first : then).push(it);
+		built.get(key).push(it); (i < j.first ? first : i < j.garden ? then : last).push(it);
 	});
 	listed = true; pump();
 }).catch((e) => { listed = true; console.warn(String(e)); });
@@ -232,9 +238,9 @@ for (const n of ['useProgram', 'getProgramParameter', 'getProgramInfoLog', 'getU
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index-a06e03dc.js"></script>
+		<script src="index-478c219b.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-a06e03dc","experimentalVK":false,"fileSizes":{"index-a06e03dc.pck":4023616,"index-a06e03dc.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-478c219b","experimentalVK":false,"fileSizes":{"index-478c219b.pck":4064028,"index-478c219b.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
