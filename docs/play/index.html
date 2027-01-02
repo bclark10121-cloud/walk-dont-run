@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Walk, Don't Run</title><!--walk--><link rel="preload" href="index-ca5d78c2.wasm" as="fetch" crossorigin="anonymous"><link rel="preload" href="index-ca5d78c2.pck" as="fetch" crossorigin="anonymous"><link rel="preload" href="shaders-a698e4f2.json" as="fetch" crossorigin="anonymous"><!--/walk-->
+		<title>Walk, Don't Run</title><!--walk--><link rel="preload" href="index-2380a8e9.wasm" as="fetch" crossorigin="anonymous"><link rel="preload" href="index-2380a8e9.pck" as="fetch" crossorigin="anonymous"><link rel="preload" href="shaders-start-a0bee33d.json" as="fetch" crossorigin="anonymous"><!--/walk-->
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -103,10 +103,11 @@ body {
 //    The browser builds them side by side in the background, a few at a time: it draws its own page in the same queue, so a
 //    long queue freezes the page and the download with it. The start screen's shaders come first, the others while it is up.
 //    When the engine asks for the same shader later it gets the one that is built. An unknown shader goes the engine's own
-//    way, so a wrong list costs time and nothing else.
+//    way, so a wrong list costs time and nothing else. The start screen's list comes first, the other places' when it is up, and
+//    that of a late part with the part: to read them all is a second's work that the start screen would wait for.
 // 2. It fetches the parts of the game that scripts/web_packs.gd takes in. The late ones come after the rest, in the order of LATE, their shaders too.
 (() => {
-const PARTS = {"look": {"bptc": {"file": "look-bptc-1738eeac.pck", "size": 4550516}, "astc": {"file": "look-astc-1ea14482.pck", "size": 4550516}}, "rest": {"bptc": {"file": "rest-bptc-0d7c8390.pck", "size": 17128712}, "astc": {"file": "rest-astc-9ff09597.pck", "size": 17128712}}, "baths": {"bptc": {"file": "baths-bptc-84c21be2.pck", "size": 22556864}, "astc": {"file": "baths-astc-4deacda3.pck", "size": 22556864}}, "garden": {"bptc": {"file": "garden-bptc-6c82f4e9.pck", "size": 18704384}, "astc": {"file": "garden-astc-cd56928b.pck", "size": 18704384}}, "terraces": {"bptc": {"file": "terraces-bptc-eb390734.pck", "size": 18197988}, "astc": {"file": "terraces-astc-66fb0b1f.pck", "size": 18197988}}}, EXE = "index-ca5d78c2", SHADERS = "shaders-a698e4f2.json", TRIES = 3, STALL = 9000, LATE = ['baths', 'garden', 'terraces'];
+const PARTS = {"look": {"bptc": {"file": "look-bptc-e23400b3.pck", "size": 4550844}, "astc": {"file": "look-astc-d36fe574.pck", "size": 4550844}}, "rest": {"bptc": {"file": "rest-bptc-404df973.pck", "size": 20697164}, "astc": {"file": "rest-astc-c303f2b2.pck", "size": 20697164}}, "baths": {"bptc": {"file": "baths-bptc-44bf7c63.pck", "size": 21756736}, "astc": {"file": "baths-astc-103c37c8.pck", "size": 21756736}}, "garden": {"bptc": {"file": "garden-bptc-d0b418c5.pck", "size": 30011464}, "astc": {"file": "garden-astc-b446d2df.pck", "size": 30011464}}, "terraces": {"bptc": {"file": "terraces-bptc-5ea935df.pck", "size": 16336452}, "astc": {"file": "terraces-astc-f4de7714.pck", "size": 16336452}}, "curtain": {"bptc": {"file": "curtain-bptc-48eac9b1.pck", "size": 13371188}, "astc": {"file": "curtain-astc-692315c4.pck", "size": 13371188}}}, EXE = "index-2380a8e9", SHADERS = {"start": "shaders-start-a0bee33d.json", "rest": "shaders-rest-755a8b35.json", "baths": "shaders-baths-a12ec3df.json", "garden": "shaders-garden-54a6d791.json", "terraces": "shaders-terraces-3adfbfba.json", "curtain": "shaders-curtain-2e1ad5ac.json"}, TRIES = 3, STALL = 9000, LATE = ['baths', 'garden', 'terraces', 'curtain'];
 const canvas = document.getElementById('canvas'), GL = window.WebGL2RenderingContext;
 let g = null;
 try {   // word for word what the engine asks for (web_split.py checks it): a second ask returns this same context
@@ -115,6 +116,7 @@ try {   // word for word what the engine asks for (web_split.py checks it): a se
 
 // ---------- the parts ----------
 const kind = g && !g.getExtension('EXT_texture_compression_bptc') ? 'astc' : 'bptc', state = {};
+let list_of = () => {};          // the second half of this file fetches the part's shaders
 let leaving = false, fresh = false; try { fresh = !!sessionStorage.walk_fresh; sessionStorage.removeItem('walk_fresh'); } catch (e) {}   // a part could not be read: not from the browser's own copy again
 const once = async (p, info, again) => {
 	const stop = new AbortController(); let timer = 0;
@@ -132,7 +134,7 @@ const once = async (p, info, again) => {
 const start = async (name) => {
 	const info = PARTS[name] && (PARTS[name][kind] || PARTS[name].any), p = state[name] || (state[name] = {got: 0, data: null, busy: false, failed: false, path: ''});
 	if (!info || p.busy || p.data || p.path) return;
-	p.busy = true; p.failed = false; p.size = info.size;
+	p.busy = true; p.failed = false; p.size = info.size; list_of(name);
 	for (let i = 0; i < TRIES && !p.data; i++) {
 		if (i) await new Promise((ok) => setTimeout(ok, i * 1000));
 		p.got = 0;
@@ -151,7 +153,7 @@ window.walk_parts = {
 	shown: () => { window.walk_shown = true; },      // the start screen is up
 	built: () => true,                               // are all shaders built? The second half of this file knows
 	part_built: () => true,                          // and those of a part of LATE? Nobody waits for those before they are asked for
-	in_place: (n) => { walk_parts[n + '_in'] = true; },      // this part stands in the level: baths_in, garden_in, terraces_in
+	in_place: (n) => { walk_parts[n + '_in'] = true; },      // this part stands in the level: baths_in, garden_in, terraces_in, curtain_in
 	share: (n) => state[n] && state[n].size ? state[n].got / state[n].size : 0,
 	failed: (n) => !!(state[n] && state[n].failed),
 	file: (n) => {
@@ -173,10 +175,11 @@ const late = setInterval(() => {   // walk_hold, for tools/web_split.py: so many
 }, 200);
 
 // ---------- the shaders ----------
-if (!g || !SHADERS || /[?&]plain\b/.test(location.search)) return;
-const P = GL.prototype, V = 35633, F = 35632, BUILT = 35713, O = {}, built = new Map(), known = new Set(), text = new WeakMap(), parts = new WeakMap(), real = new WeakMap();
+if (!g || !SHADERS.start || /[?&]plain\b/.test(location.search)) return;
+const P = GL.prototype, V = 35633, F = 35632, BUILT = 35713, O = {}, built = new Map(), known = new Map(), text = new WeakMap(), parts = new WeakMap(), real = new WeakMap();
 const DONE = 0x91B1, count = window.walk_shaders = {made: 0, used: 0, other: 0}, first = [], then = [], last = Object.fromEntries(LATE.map((n) => [n, []])), wanted = [], busy = [], MANY = Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 2));
-let side = null, listed = false, hurried = false, going_on = false, round = 0;
+const lists = {}, here = (n) => !SHADERS[n] || lists[n] === 'here', pair = (v, f) => known.get(v) + '/' + known.get(f);      // known: text -> its number
+let side = null, hurried = false, going_on = false, round = 0;
 const make = (it) => {
 	if (it.p) return it.p;
 	const p = it.p = g.createProgram();
@@ -201,27 +204,40 @@ const pump = () => {
 	going_on = !!more();
 	if (going_on) { g.flush(); setTimeout(pump, 12); }
 };
-walk_parts.built = (hurry) => { hurried = !!hurry; return listed && !more(); };
-walk_parts.part_built = (n, hurry) => { hurried = !!hurry; if (!wanted.includes(n)) wanted.push(n); if (listed && !going_on && asked()) pump(); return listed && !more(); };
+const go_on = () => { if (!going_on && more()) pump(); };
+walk_parts.shown = () => { window.walk_shown = true; list_of('rest'); go_on(); };
+walk_parts.built = (hurry) => { hurried = !!hurry; return here('rest') && !more(); };
+walk_parts.part_built = (n, hurry) => { hurried = !!hurry; list_of(n); if (!wanted.includes(n)) wanted.push(n); go_on(); return here(n) && here('rest') && !more(); };
 for (const n of ['createShader', 'shaderSource', 'compileShader', 'getShaderParameter', 'attachShader', 'linkProgram']) O[n] = P[n];
-fetch(SHADERS).then((r) => r.ok ? r.json() : Promise.reject(new Error(SHADERS + ': ' + r.status))).then((j) => {
-	const texts = j.texts.map((runs) => { const out = []; for (let i = 0; i < runs.length; i += 2) for (let k = 0; k < runs[i + 1]; k++) out.push(j.lines[runs[i] + k]); return out.join('\n'); });
-	side = g.getExtension('KHR_parallel_shader_compile');
-	j.pairs.forEach(([v, f], i) => {
-		const it = {v: texts[v], f: texts[f], p: null, at: 0, taken: false}, key = it.v + '\0' + it.f;
-		known.add(it.v); known.add(it.f);
-		if (!built.has(key)) built.set(key, []);
-		built.get(key).push(it); (i < j.first ? first : last[LATE.filter((n) => i >= j[n]).pop()] || then).push(it);
-	});
-	listed = true; pump();
-}).catch((e) => { listed = true; console.warn(String(e)); });
+list_of = async (n) => {
+	if (lists[n] || !SHADERS[n]) return;
+	lists[n] = 'coming'; let from = performance.now();
+	const breathe = async () => { if (n !== 'start' && performance.now() - from > 4) { await new Promise((ok) => setTimeout(ok, 8)); from = performance.now(); } };      // the start screen moves, or he walks
+	for (let i = 0; i < 2 && !here(n); i++) try {
+		const r = await fetch(SHADERS[n], {signal: AbortSignal.timeout(20000)}); if (!r.ok) throw new Error(`${SHADERS[n]}: ${r.status}`);
+		const j = await r.json(), texts = []; from = performance.now();
+		for (const runs of j.texts) {
+			const out = []; for (let i = 0; i < runs.length; i += 2) for (let k = 0; k < runs[i + 1]; k++) out.push(j.lines[runs[i] + k]);
+			const s = out.join('\n'); texts.push(s); if (!known.has(s)) known.set(s, known.size); await breathe();
+		}
+		for (const [v, f] of j.pairs) {
+			const it = {v: texts[v], f: texts[f], p: null, at: 0, taken: false}, key = pair(it.v, it.f);
+			if (!built.has(key)) built.set(key, []);
+			built.get(key).push(it); (n === 'start' ? first : last[n] || then).push(it);
+		}
+		lists[n] = 'here';
+	} catch (e) { console.warn(String(e)); }
+	lists[n] = 'here'; go_on();          // without its list the engine builds them itself
+};
+side = g.getExtension('KHR_parallel_shader_compile');
+list_of('start');
 P.createShader = function (t) { const h = O.createShader.call(this, t); if (h) h.walk_kind = t; return h; };
 P.shaderSource = function (h, s) { text.set(h, s); O.shaderSource.call(this, h, s); };
 P.compileShader = function (h) { if (this === g && known.has(text.get(h))) h.walk_later = true; else O.compileShader.call(this, h); };
 P.getShaderParameter = function (h, k) { return h.walk_later && k === BUILT ? true : O.getShaderParameter.call(this, h, k); };
 P.attachShader = function (p, h) { if (!parts.has(p)) parts.set(p, {}); parts.get(p)[h.walk_kind] = h; O.attachShader.call(this, p, h); };
 P.linkProgram = function (p) {
-	const q = parts.get(p) || {}, mine = this === g && built.get(text.get(q[V]) + '\0' + text.get(q[F]));
+	const q = parts.get(p) || {}, mine = this === g && built.get(pair(text.get(q[V]), text.get(q[F])));
 	if (mine && mine.length) {
 		const it = mine.shift(), own = make(it); it.taken = true;
 		if (g.getProgramParameter(own, 35714)) { real.set(p, own); count.used++; return; }   // it waits here for one that is still being built
@@ -246,9 +262,9 @@ for (const n of ['useProgram', 'getProgramParameter', 'getProgramInfoLog', 'getU
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index-ca5d78c2.js"></script>
+		<script src="index-2380a8e9.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-ca5d78c2","experimentalVK":false,"fileSizes":{"index-ca5d78c2.pck":4764492,"index-ca5d78c2.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-2380a8e9","experimentalVK":false,"fileSizes":{"index-2380a8e9.pck":4958180,"index-2380a8e9.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

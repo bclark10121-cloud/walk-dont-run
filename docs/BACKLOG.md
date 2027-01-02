@@ -14,24 +14,24 @@ Updated 2027-01-02. BC decides the order. The game was called Walk, Don't Run un
 - 0.7.0 Which way up, released 2027-01-01: a corridor that turns while every step feels level, the lobby overhead, a Steady floor switch, twenty four things to find, seventeen seats and thirty two achievements.
 - 0.8.0 Upstairs and down, released 2027-01-01: the new name, ten new rooms on two floors beside the first river, a maze with a stair that lies, a walk back from memory, new footsteps, Faster walk on from the start, thirty two things to find, twenty two seats and thirty six achievements.
 - 0.8.1 The terraces, released 2027-01-02: nine new rooms round the garden on four levels, a hedge maze, two corridors that look the same, a path over the giant leaf, a second walk back from memory, water that looks and moves better, forty things to find, twenty seven seats and forty achievements.
+- 0.8.2 Behind the curtain, released 2027-01-02: eight new rooms round the Picture Palace on two floors, a stair that grows wider, a maze of ropes, a round theater with one seat in the middle, the stage, dressing rooms, a balcony, a third walk back from memory, forty eight things to find, thirty two seats and forty four achievements.
 
 ## Now
 
-0.8.2 Behind the curtain: eight new rooms round the Picture Palace on two floors. A stair that grows wider, a maze of ropes, a theater from behind and a balcony.
+0.8.3 The whole game tested from start to end, fixes only.
 
 ## Next, in this order
 
 Every release tests what it adds or changes. Every 4th one tests the whole game and adds nothing new.
 
-1. 0.8.2 Behind the curtain (testing: 3 of 4).
-2. 0.8.3 The whole game tested from start to end, fixes only (4 of 4).
-3. 0.9.0 The Linen Rooms: a new area in white, a laundry with a maze of hanging sheets and a chute to slide down (asked for by BC 2027-01-01: new areas in white, lilac and other colors).
-4. 0.10.0 The Evening Arcade: a new area in lilac, a shopping arcade after closing with moving stairs.
-5. A full review of the game with suggestions, for BC to pick from.
+1. 0.8.3 The whole game tested, fixes only (testing: 4 of 4).
+2. 0.9.0 The Linen Rooms: a new area in white, a laundry with a maze of hanging sheets and a chute to slide down (asked for by BC 2027-01-01: new areas in white, lilac and other colors).
+3. 0.10.0 The Evening Arcade: a new area in lilac, a shopping arcade after closing with moving stairs.
+4. A full review of the game with suggestions, for BC to pick from.
 
 ## Asked for by BC, not built yet
 
-- Bigger areas with more of a maze (asked for 2027-01-01). The first river has them since 0.8.0 and the Glasshouse since 0.8.1. The Picture Palace is next.
+- Bigger areas with more of a maze (asked for 2027-01-01). Done: the first river in 0.8.0, the Glasshouse in 0.8.1 and the Picture Palace in 0.8.2.
 - Three more areas after the Blue Rooms, for a walk of about two hours.
 
 ## Ideas to choose from (BC picks by number)
