@@ -1,6 +1,6 @@
 # Remember the Way Back: backlog
 
-Updated 2027-01-02. BC decides the order. The game was called Walk, Don't Run until 0.7.0.
+Updated 2027-01-02. BC decides the order.
 
 ## Done
 
