@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Walk, Don't Run</title><!--walk--><link rel="preload" href="index-2380a8e9.wasm" as="fetch" crossorigin="anonymous"><link rel="preload" href="index-2380a8e9.pck" as="fetch" crossorigin="anonymous"><link rel="preload" href="shaders-start-a0bee33d.json" as="fetch" crossorigin="anonymous"><!--/walk-->
+		<title>Walk, Don't Run</title><!--walk--><link rel="preload" href="index-3893c8d2.wasm" as="fetch" crossorigin="anonymous"><link rel="preload" href="index-3893c8d2.pck" as="fetch" crossorigin="anonymous"><link rel="preload" href="shaders-start-169c278d.json" as="fetch" crossorigin="anonymous"><!--/walk-->
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -107,7 +107,7 @@ body {
 //    that of a late part with the part: to read them all is a second's work that the start screen would wait for.
 // 2. It fetches the parts of the game that scripts/web_packs.gd takes in. The late ones come after the rest, in the order of LATE, their shaders too.
 (() => {
-const PARTS = {"look": {"bptc": {"file": "look-bptc-e23400b3.pck", "size": 4550844}, "astc": {"file": "look-astc-d36fe574.pck", "size": 4550844}}, "rest": {"bptc": {"file": "rest-bptc-404df973.pck", "size": 20697164}, "astc": {"file": "rest-astc-c303f2b2.pck", "size": 20697164}}, "baths": {"bptc": {"file": "baths-bptc-44bf7c63.pck", "size": 21756736}, "astc": {"file": "baths-astc-103c37c8.pck", "size": 21756736}}, "garden": {"bptc": {"file": "garden-bptc-d0b418c5.pck", "size": 30011464}, "astc": {"file": "garden-astc-b446d2df.pck", "size": 30011464}}, "terraces": {"bptc": {"file": "terraces-bptc-5ea935df.pck", "size": 16336452}, "astc": {"file": "terraces-astc-f4de7714.pck", "size": 16336452}}, "curtain": {"bptc": {"file": "curtain-bptc-48eac9b1.pck", "size": 13371188}, "astc": {"file": "curtain-astc-692315c4.pck", "size": 13371188}}}, EXE = "index-2380a8e9", SHADERS = {"start": "shaders-start-a0bee33d.json", "rest": "shaders-rest-755a8b35.json", "baths": "shaders-baths-a12ec3df.json", "garden": "shaders-garden-54a6d791.json", "terraces": "shaders-terraces-3adfbfba.json", "curtain": "shaders-curtain-2e1ad5ac.json"}, TRIES = 3, STALL = 9000, LATE = ['baths', 'garden', 'terraces', 'curtain'];
+const PARTS = {"look": {"bptc": {"file": "look-bptc-b6483766.pck", "size": 3764412}, "astc": {"file": "look-astc-634ab6de.pck", "size": 3764412}}, "rest": {"bptc": {"file": "rest-bptc-81a274cf.pck", "size": 17944652}, "astc": {"file": "rest-astc-5c60504b.pck", "size": 17944652}}, "baths": {"bptc": {"file": "baths-bptc-b0a60f1f.pck", "size": 17824640}, "astc": {"file": "baths-astc-8841faab.pck", "size": 17824640}}, "garden": {"bptc": {"file": "garden-bptc-75de0a68.pck", "size": 30000712}, "astc": {"file": "garden-astc-028bd430.pck", "size": 30000712}}, "terraces": {"bptc": {"file": "terraces-bptc-762895ec.pck", "size": 16336452}, "astc": {"file": "terraces-astc-aa9f46e9.pck", "size": 16336452}}, "curtain": {"bptc": {"file": "curtain-bptc-48eac9b1.pck", "size": 13371188}, "astc": {"file": "curtain-astc-692315c4.pck", "size": 13371188}}}, EXE = "index-3893c8d2", SHADERS = {"start": "shaders-start-169c278d.json", "rest": "shaders-rest-17af5fba.json", "baths": "shaders-baths-dd5b97bc.json", "garden": "shaders-garden-549d1563.json", "terraces": "shaders-terraces-3adfbfba.json", "curtain": "shaders-curtain-71691dc8.json"}, TRIES = 3, STALL = 9000, LATE = ['baths', 'garden', 'terraces', 'curtain'];
 const canvas = document.getElementById('canvas'), GL = window.WebGL2RenderingContext;
 let g = null;
 try {   // word for word what the engine asks for (web_split.py checks it): a second ask returns this same context
@@ -262,9 +262,9 @@ for (const n of ['useProgram', 'getProgramParameter', 'getProgramInfoLog', 'getU
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index-2380a8e9.js"></script>
+		<script src="index-3893c8d2.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-2380a8e9","experimentalVK":false,"fileSizes":{"index-2380a8e9.pck":4958180,"index-2380a8e9.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-3893c8d2","experimentalVK":false,"fileSizes":{"index-3893c8d2.pck":4961696,"index-3893c8d2.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

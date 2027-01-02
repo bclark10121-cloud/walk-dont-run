@@ -16,18 +16,19 @@ Updated 2027-01-02. BC decides the order. The game was called Walk, Don't Run un
 - 0.8.1 The terraces, released 2027-01-02: nine new rooms round the garden on four levels, a hedge maze, two corridors that look the same, a path over the giant leaf, a second walk back from memory, water that looks and moves better, forty things to find, twenty seven seats and forty achievements.
 - 0.8.2 Behind the curtain, released 2027-01-02: eight new rooms round the Picture Palace on two floors, a stair that grows wider, a maze of ropes, a round theater with one seat in the middle, the stage, dressing rooms, a balcony, a third walk back from memory, forty eight things to find, thirty two seats and forty four achievements.
 
+- 0.8.3 The long check, released 2027-01-02: nothing new, the whole game tested from start to end and what came up is fixed.
+
 ## Now
 
-0.8.3 The whole game tested from start to end, fixes only.
+0.9.0 The Linen Rooms.
 
 ## Next, in this order
 
 Every release tests what it adds or changes. Every 4th one tests the whole game and adds nothing new.
 
-1. 0.8.3 The whole game tested, fixes only (testing: 4 of 4).
-2. 0.9.0 The Linen Rooms: a new area in white, a laundry with a maze of hanging sheets and a chute to slide down (asked for by BC 2027-01-01: new areas in white, lilac and other colors).
-3. 0.10.0 The Evening Arcade: a new area in lilac, a shopping arcade after closing with moving stairs.
-4. A full review of the game with suggestions, for BC to pick from.
+1. 0.9.0 The Linen Rooms: a new area in white, a laundry with a maze of hanging sheets and a chute to slide down (asked for by BC 2027-01-01: new areas in white, lilac and other colors).
+2. 0.10.0 The Evening Arcade: a new area in lilac, a shopping arcade after closing with moving stairs.
+3. A full review of the game with suggestions, for BC to pick from.
 
 ## Asked for by BC, not built yet
 
