@@ -1,6 +1,6 @@
-# Walk, Don't Run: backlog
+# Remember the Way Back: backlog
 
-Updated 2027-01-01. BC decides the order.
+Updated 2027-01-01. BC decides the order. The game was called Walk, Don't Run until 0.7.0.
 
 ## Done
 
@@ -12,16 +12,27 @@ Updated 2027-01-01. BC decides the order.
 - 0.5.0 Under the leaf, released 2027-01-01: the red door opens onto more garden. One leaf longer than a bus, a glasshouse inside a glasshouse inside a glasshouse, red stairs that lead home, sixteen things to find and twenty four achievements.
 - 0.6.0 The Picture Palace, released 2027-01-01: a long red lobby, a theater where the seats face each other, a deep blue door that leads home, sixteen seats and twenty eight achievements. Built with Godot 4.7.2 and kit 1.36.0.
 - 0.7.0 Which way up, released 2027-01-01: a corridor that turns while every step feels level, the lobby overhead, a Steady floor switch, twenty four things to find, seventeen seats and thirty two achievements.
+- 0.8.0 Upstairs and down, released 2027-01-01: the new name, ten new rooms on two floors beside the first river, a maze with a stair that lies, a walk back from memory, new footsteps, Faster walk on from the start, thirty two things to find, twenty two seats and thirty six achievements.
 
 ## Now
 
-Floor plans for 0.8.0 Bigger areas, with more of a maze. BC picks from them before anything is built.
+0.8.1 The terraces: nine new rooms round the Glasshouse, with a hedge maze, a hill of steps, a lily pond, two corridors that look the same and an iron path under the roof. Also better water (asked for by BC 2027-01-01): a better look and better movement, in every place that has water.
+
+## Next, in this order
+
+Every release tests what it adds or changes. Every 4th one tests the whole game and adds nothing new.
+
+1. 0.8.1 The terraces (testing: 2 of 4).
+2. 0.8.2 Behind the curtain: eight new rooms round the Picture Palace (3 of 4).
+3. 0.8.3 The whole game tested from start to end, fixes only (4 of 4).
+4. A full review of the game with suggestions, for BC to pick from.
+5. 0.9.0 The Linen Rooms: a new area in white, a laundry with a maze of hanging sheets (asked for by BC 2027-01-01: new areas in white, lilac and other colors).
+6. 0.10.0 The Evening Arcade: a new area in lilac, a shopping arcade after closing with moving stairs.
 
 ## Asked for by BC, not built yet
 
-- A new name: **Remember the Way Back** (picked 2027-01-01). Comes with 0.8.0.
-- Bigger areas, before any new area (asked for 2027-01-01). Every area gets larger, with more rooms to explore. They use the art each area already has. The new rooms look different through their shape: other outlines, stairs, levels and ceiling heights. Next, as 0.8.0.
-- More of a maze (asked for 2027-01-01): dead ends, loops and other ways to lose the straight line. Comes with Bigger areas.
+- Bigger areas with more of a maze (asked for 2027-01-01). The first river has them since 0.8.0. The Glasshouse and the Picture Palace are next.
+- Three more areas after the Blue Rooms, for a walk of about two hours.
 
 ## Ideas to choose from (BC picks by number)
 
@@ -52,6 +63,9 @@ Floor plans for 0.8.0 Bigger areas, with more of a maze. BC picks from them befo
 - 2027-01-01: build 0.5.0 Under the leaf, then release it.
 - 2027-01-01: make every area bigger with more rooms in the same art, before any new area.
 - 2027-01-01: the new name is Remember the Way Back.
+- 2027-01-01: the three bigger areas: upstairs and down, the terraces, up the stairs and behind the curtain. A real maze, one walk back per area, one area per release.
+- 2027-01-01: Faster walk is on from the start, and the footsteps are soft shoes.
+- 2027-01-01: every 4th release tests the whole game, the others test what changed.
 - 2027-01-01: build 0.7.0 Which way up, picks: the wheel, on its ceiling. "release 0.7.0 when it passes".
 - 2027-01-01: "we need to make it more of a maze also, dead ends, loops, other ideas, etc".
 - 2027-01-01: "Yes, release it", 0.6.0 on Godot 4.7.2. Godot 4.8 waits for 4.8.1.
