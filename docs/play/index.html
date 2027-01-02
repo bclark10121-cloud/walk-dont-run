@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Walk, Don't Run</title><!--walk--><link rel="preload" href="index-3893c8d2.wasm" as="fetch" crossorigin="anonymous"><link rel="preload" href="index-3893c8d2.pck" as="fetch" crossorigin="anonymous"><link rel="preload" href="shaders-start-169c278d.json" as="fetch" crossorigin="anonymous"><!--/walk-->
+		<title>Walk, Don't Run</title><!--walk--><link rel="preload" href="index-adc113f9.wasm" as="fetch" crossorigin="anonymous"><link rel="preload" href="index-adc113f9.pck" as="fetch" crossorigin="anonymous"><link rel="preload" href="shaders-start-169c278d.json" as="fetch" crossorigin="anonymous"><!--/walk-->
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -107,7 +107,7 @@ body {
 //    that of a late part with the part: to read them all is a second's work that the start screen would wait for.
 // 2. It fetches the parts of the game that scripts/web_packs.gd takes in. The late ones come after the rest, in the order of LATE, their shaders too.
 (() => {
-const PARTS = {"look": {"bptc": {"file": "look-bptc-b6483766.pck", "size": 3764412}, "astc": {"file": "look-astc-634ab6de.pck", "size": 3764412}}, "rest": {"bptc": {"file": "rest-bptc-81a274cf.pck", "size": 17944652}, "astc": {"file": "rest-astc-5c60504b.pck", "size": 17944652}}, "baths": {"bptc": {"file": "baths-bptc-b0a60f1f.pck", "size": 17824640}, "astc": {"file": "baths-astc-8841faab.pck", "size": 17824640}}, "garden": {"bptc": {"file": "garden-bptc-75de0a68.pck", "size": 30000712}, "astc": {"file": "garden-astc-028bd430.pck", "size": 30000712}}, "terraces": {"bptc": {"file": "terraces-bptc-762895ec.pck", "size": 16336452}, "astc": {"file": "terraces-astc-aa9f46e9.pck", "size": 16336452}}, "curtain": {"bptc": {"file": "curtain-bptc-48eac9b1.pck", "size": 13371188}, "astc": {"file": "curtain-astc-692315c4.pck", "size": 13371188}}}, EXE = "index-3893c8d2", SHADERS = {"start": "shaders-start-169c278d.json", "rest": "shaders-rest-17af5fba.json", "baths": "shaders-baths-dd5b97bc.json", "garden": "shaders-garden-549d1563.json", "terraces": "shaders-terraces-3adfbfba.json", "curtain": "shaders-curtain-71691dc8.json"}, TRIES = 3, STALL = 9000, LATE = ['baths', 'garden', 'terraces', 'curtain'];
+const PARTS = {"look": {"bptc": {"file": "look-bptc-b6483766.pck", "size": 3764412}, "astc": {"file": "look-astc-634ab6de.pck", "size": 3764412}}, "rest": {"bptc": {"file": "rest-bptc-e5c96178.pck", "size": 17944652}, "astc": {"file": "rest-astc-336dd445.pck", "size": 17944652}}, "baths": {"bptc": {"file": "baths-bptc-f278fe97.pck", "size": 17674464}, "astc": {"file": "baths-astc-f5f25da4.pck", "size": 17674464}}, "garden": {"bptc": {"file": "garden-bptc-b9e4a412.pck", "size": 29962824}, "astc": {"file": "garden-astc-bfa8539b.pck", "size": 29962824}}, "terraces": {"bptc": {"file": "terraces-bptc-cb8f2ceb.pck", "size": 16092932}, "astc": {"file": "terraces-astc-4f32ddb5.pck", "size": 16092932}}, "curtain": {"bptc": {"file": "curtain-bptc-47353b57.pck", "size": 13099668}, "astc": {"file": "curtain-astc-3b91a3e1.pck", "size": 13099668}}, "linen": {"bptc": {"file": "linen-bptc-f3c7fb56.pck", "size": 11858276}, "astc": {"file": "linen-astc-b4e61a79.pck", "size": 11858276}}}, EXE = "index-adc113f9", SHADERS = {"start": "shaders-start-169c278d.json", "rest": "shaders-rest-17af5fba.json", "baths": "shaders-baths-dd5b97bc.json", "garden": "shaders-garden-f8362675.json", "terraces": "shaders-terraces-3adfbfba.json", "curtain": "shaders-curtain-542981dc.json", "linen": "shaders-linen-b7508b63.json"}, TRIES = 3, STALL = 9000, LATE = ['baths', 'garden', 'terraces', 'curtain', 'linen'];
 const canvas = document.getElementById('canvas'), GL = window.WebGL2RenderingContext;
 let g = null;
 try {   // word for word what the engine asks for (web_split.py checks it): a second ask returns this same context
@@ -153,7 +153,7 @@ window.walk_parts = {
 	shown: () => { window.walk_shown = true; },      // the start screen is up
 	built: () => true,                               // are all shaders built? The second half of this file knows
 	part_built: () => true,                          // and those of a part of LATE? Nobody waits for those before they are asked for
-	in_place: (n) => { walk_parts[n + '_in'] = true; },      // this part stands in the level: baths_in, garden_in, terraces_in, curtain_in
+	in_place: (n) => { walk_parts[n + '_in'] = true; },      // this part stands in the level: baths_in, garden_in, terraces_in, curtain_in, linen_in
 	share: (n) => state[n] && state[n].size ? state[n].got / state[n].size : 0,
 	failed: (n) => !!(state[n] && state[n].failed),
 	file: (n) => {
@@ -242,7 +242,7 @@ P.linkProgram = function (p) {
 		const it = mine.shift(), own = make(it); it.taken = true;
 		if (g.getProgramParameter(own, 35714)) { real.set(p, own); count.used++; return; }   // it waits here for one that is still being built
 	}
-	count.other++;
+	count.other++; if (window.walk_missed) walk_missed(text.get(q[V]), text.get(q[F]), !!mine);      // tests/web_frames.py names them
 	for (const h of [q[V], q[F]]) if (h && h.walk_later) { h.walk_later = false; O.compileShader.call(this, h); }
 	O.linkProgram.call(this, p);
 };
@@ -262,9 +262,9 @@ for (const n of ['useProgram', 'getProgramParameter', 'getProgramInfoLog', 'getU
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index-3893c8d2.js"></script>
+		<script src="index-adc113f9.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-3893c8d2","experimentalVK":false,"fileSizes":{"index-3893c8d2.pck":4961696,"index-3893c8d2.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index-adc113f9","experimentalVK":false,"fileSizes":{"index-adc113f9.pck":5163716,"index-adc113f9.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

@@ -18,17 +18,18 @@ Updated 2027-01-02. BC decides the order.
 
 - 0.8.3 The long check, released 2027-01-02: nothing new, the whole game tested from start to end and what came up is fixed.
 
+- 0.9.0 The Linen Rooms, released 2027-01-02: a new area in white behind a door in the blue corridor, eight rooms on two floors, a maze of hanging sheets, a linen chute, fifty six things to find, thirty seven seats and forty eight achievements.
+
 ## Now
 
-0.9.0 The Linen Rooms.
+0.10.0 The Evening Arcade.
 
 ## Next, in this order
 
 Every release tests what it adds or changes. Every 4th one tests the whole game and adds nothing new.
 
-1. 0.9.0 The Linen Rooms: a new area in white, a laundry with a maze of hanging sheets and a chute to slide down (asked for by BC 2027-01-01: new areas in white, lilac and other colors).
-2. 0.10.0 The Evening Arcade: a new area in lilac, a shopping arcade after closing with moving stairs.
-3. A full review of the game with suggestions, for BC to pick from.
+1. 0.10.0 The Evening Arcade: a new area in lilac, a shopping arcade after closing with moving stairs (asked for by BC 2027-01-01: new areas in white, lilac and other colors).
+2. A full review of the game with suggestions, for BC to pick from.
 
 ## Asked for by BC, not built yet
 
